@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>10th Grade Thesis — Dylan Cohen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0d0b;
+      --surface: #161410;
+      --wood: #b07545;
+      --wood-light: #d4956a;
+      --cream: #f0e8d8;
+      --muted: #6b6356;
+      --line: #2a2520;
+      --accent: #c8723a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.35;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 6vw 8vh;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 60% 40%, #2a1a0e 0%, #0e0d0b 70%);
+    }
+
+    .hero-strings {
+      position: absolute;
+      top: 0; right: 0;
+      width: 55%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .hero-strings svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--wood);
+      margin-bottom: 1.2rem;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.9s 0.3s ease forwards;
+    }
+
+    .hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4.5rem, 13vw, 11rem);
+      line-height: 0.9;
+      letter-spacing: 0.01em;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1s 0.5s ease forwards;
+    }
+
+    .hero h1 em {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      color: var(--wood-light);
+      display: block;
+    }
+
+    .hero-sub {
+      margin-top: 2rem;
+      font-size: 0.95rem;
+      color: var(--muted);
+      max-width: 38ch;
+      line-height: 1.7;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.9s 0.8s ease forwards;
+    }
+
+    .scroll-hint {
+      margin-top: 3rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: relative;
+      z-index: 2;
+      opacity: 0;
+      animation: fadeUp 0.9s 1.1s ease forwards;
+    }
+
+    .scroll-hint span {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .scroll-line {
+      width: 60px;
+      height: 1px;
+      background: var(--muted);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scroll-line::after {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--wood);
+      animation: slideLine 2s 1.5s ease-in-out infinite;
+    }
+
+    /* ─── INTRO BAND ─── */
+    .intro-band {
+      background: var(--wood);
+      padding: 2.5rem 6vw;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      overflow: hidden;
+    }
+
+    .intro-band p {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1rem, 2.5vw, 1.4rem);
+      letter-spacing: 0.08em;
+      color: #0e0d0b;
+      white-space: nowrap;
+      animation: marquee 18s linear infinite;
+    }
+
+    /* ─── SECTION LAYOUT ─── */
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--wood);
+      margin-bottom: 0.8rem;
+    }
+
+    /* ─── ABOUT ─── */
+    .about {
+      padding: 12vh 6vw;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6vw;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .about-text h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+    }
+
+    .about-text h2 em {
+      font-style: italic;
+      color: var(--wood-light);
+    }
+
+    .about-text p {
+      font-size: 1rem;
+      line-height: 1.85;
+      color: #b0a898;
+      max-width: 52ch;
+    }
+
+    .about-text p + p { margin-top: 1rem; }
+
+    .about-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      padding: 2rem;
+      border: 1px solid var(--line);
+    }
+
+    .stat-box .num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      line-height: 1;
+      color: var(--wood);
+    }
+
+    .stat-box .label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    /* ─── TIMELINE ─── */
+    .timeline-section {
+      padding: 14vh 6vw;
+    }
+
+    .timeline-header {
+      margin-bottom: 8vh;
+    }
+
+    .timeline-header h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 7vw, 6rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+    }
+
+    .timeline-header h2 span {
+      color: var(--wood);
+    }
+
+    /* vertical rail */
+    .timeline {
+      position: relative;
+      padding-left: 3rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.5rem;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--wood) 0%, var(--line) 100%);
+    }
+
+    /* ─── ENTRY ─── */
+    .entry {
+      position: relative;
+      margin-bottom: 10vh;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .entry.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* dot on rail */
+    .entry::before {
+      content: '';
+      position: absolute;
+      left: -3rem;
+      top: 0.65rem;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--wood);
+      transform: translateX(-4px);
+      transition: background 0.3s, transform 0.3s;
+    }
+
+    .entry.visible::before {
+      background: var(--wood);
+      transform: translateX(-4px) scale(1.3);
+    }
+
+    /* roadblock style */
+    .entry.roadblock .entry-inner {
+      border-left: 2px solid #7a3020;
+    }
+
+    .entry.roadblock .entry-tag {
+      background: #7a3020;
+    }
+
+    .entry-inner {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4vw;
+      align-items: start;
+      border-left: 2px solid transparent;
+      padding-left: 1.5rem;
+      transition: border-color 0.3s;
+    }
+
+    .entry-inner.text-only {
+      grid-template-columns: 1fr;
+      max-width: 65ch;
+    }
+
+    .entry-tag {
+      display: inline-block;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      background: var(--wood);
+      color: #0e0d0b;
+      padding: 0.25rem 0.6rem;
+      margin-bottom: 0.8rem;
+      font-weight: 500;
+    }
+
+    .entry-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .entry-body {
+      font-size: 0.95rem;
+      line-height: 1.85;
+      color: #9e9385;
+    }
+
+    .entry-body strong {
+      color: var(--cream);
+      font-weight: 500;
+    }
+
+    /* ─── CLOSING ─── */
+    .closing {
+      border-top: 1px solid var(--line);
+      padding: 12vh 6vw;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6vw;
+      align-items: end;
+    }
+
+    .closing h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 5rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+    }
+
+    .closing h2 span { color: var(--wood); }
+
+    .closing-right p {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #9e9385;
+      max-width: 48ch;
+    }
+
+    .closing-right p + p { margin-top: 1rem; }
+
+    .expo-badge {
+      display: inline-block;
+      margin-top: 2rem;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      background: var(--wood);
+      color: #0e0d0b;
+      padding: 0.6rem 1.4rem;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 3rem 6vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--line);
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ─── KEYFRAMES ─── */
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideLine {
+      0%   { left: -100%; }
+      50%  { left: 100%; }
+      100% { left: 100%; }
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 768px) {
+      .about { grid-template-columns: 1fr; }
+      .entry-inner { grid-template-columns: 1fr; }
+      .closing { grid-template-columns: 1fr; }
+    }
+  </style>
+
+</head>
+<body>
+
+<!-- ══��� HERO ═══ -->
+
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- decorative string lines -->
+
+  <div class="hero-strings">
+    <svg viewBox="0 0 600 900" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="80"  y1="0" x2="80"  y2="900" stroke="#b07545" stroke-width="0.6" opacity="0.18"/>
+      <line x1="140" y1="0" x2="140" y2="900" stroke="#b07545" stroke-width="0.5" opacity="0.13"/>
+      <line x1="200" y1="0" x2="200" y2="900" stroke="#b07545" stroke-width="0.4" opacity="0.10"/>
+      <line x1="260" y1="0" x2="260" y2="900" stroke="#b07545" stroke-width="0.35" opacity="0.08"/>
+      <line x1="320" y1="0" x2="320" y2="900" stroke="#b07545" stroke-width="0.3" opacity="0.06"/>
+      <line x1="380" y1="0" x2="380" y2="900" stroke="#b07545" stroke-width="0.25" opacity="0.05"/>
+      <!-- fret lines -->
+      <line x1="60" y1="120" x2="420" y2="120" stroke="#2a2520" stroke-width="1.5" opacity="0.6"/>
+      <line x1="60" y1="220" x2="420" y2="220" stroke="#2a2520" stroke-width="1.2" opacity="0.5"/>
+      <line x1="60" y1="310" x2="420" y2="310" stroke="#2a2520" stroke-width="1" opacity="0.4"/>
+      <line x1="60" y1="390" x2="420" y2="390" stroke="#2a2520" stroke-width="0.9" opacity="0.35"/>
+      <line x1="60" y1="462" x2="420" y2="462" stroke="#2a2520" stroke-width="0.8" opacity="0.3"/>
+      <line x1="60" y1="526" x2="420" y2="526" stroke="#2a2520" stroke-width="0.7" opacity="0.25"/>
+    </svg>
+  </div>
+
+  <p class="hero-eyebrow">10th Grade Thesis &nbsp;·&nbsp; Dylan Cohen</p>
+  <h1>Building<br><em>From Scratch</em></h1>
+  <p class="hero-sub">What started as a brainstorm became a full guitar build — every wire soldered, every screw driven, every roadblock hit and overcome.</p>
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ═══ INTRO BAND ═══ -->
+
+<div class="intro-band">
+  <p>MAHOGANY BODY &nbsp;·&nbsp; FLOYD ROSE BRIDGE &nbsp;·&nbsp; HH PICKUP CONFIG &nbsp;·&nbsp; VINE INLAY FRETBOARD &nbsp;·&nbsp; PEARL PICKGUARD &nbsp;·&nbsp; CUSTOM BUILD &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; MAHOGANY BODY &nbsp;·&nbsp; FLOYD ROSE BRIDGE &nbsp;·&nbsp; HH PICKUP CONFIG &nbsp;·&nbsp; VINE INLAY FRETBOARD &nbsp;·&nbsp; PEARL PICKGUARD &nbsp;·&nbsp; CUSTOM BUILD &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+</div>
+
+<!-- ═══ ABOUT ═══ -->
+
+<section class="about">
+  <div class="about-text">
+    <p class="section-label">The Project</p>
+    <h2>One idea.<br><em>Many hours.</em><br>One guitar.</h2>
+    <p>Out of ten possible thesis directions — from building a kart to starting a business — one stood out: building a guitar from raw components. It combined everything: craftsmanship, electronics, problem-solving, and a finished product that actually makes sound.</p>
+    <p>This website documents every step of that build, from the moment parts arrived at the door to the final setup before the expo. It's a record of progress, patience, and more than a few unexpected setbacks.</p>
+  </div>
+  <div class="about-stats">
+    <div class="stat-box">
+      <div class="num">4+</div>
+      <div class="label">Months of Work</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">3</div>
+      <div class="label">Major Roadblocks</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">6</div>
+      <div class="label">Strings (Soon)</div>
+    </div>
+    <div class="stat-box">
+      <div class="num">1</div>
+      <div class="label">Completed Build</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ TIMELINE ═══ -->
+
+<section class="timeline-section">
+  <div class="timeline-header">
+    <p class="section-label">Build Log</p>
+    <h2>THE <span>COMPLETE</span><br>TIMELINE</h2>
+  </div>
+
+  <div class="timeline">
+
+    <!-- 1: Parts Arrive -->
+    <div class="entry">
+      <div class="entry-inner text-only">
+        <div class="entry-text">
+          <span class="entry-tag">Stage 01 — The Start</span>
+          <h3 class="entry-title">Everything Ordered. Everything Delivered.</h3>
+          <div class="entry-body">
+            <p>After deciding on the guitar build as the thesis project, the first task was sourcing every component. The body, neck with vine inlay fretboard, pickguard assembly, hardware, strap, cable — everything was ordered and arrived at the door ready to be turned into something real.</p>
+            <p>Before diving in, all components were <strong>laid out and inventoried</strong> — hardware sorted, tools gathered, and the build process mapped out so the assembly would go as smoothly as possible.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2: Neck + Body -->
+    <div class="entry">
+      <div class="entry-inner text-only">
+        <div class="entry-text">
+          <span class="entry-tag">Stage 02 — Taking Shape</span>
+          <h3 class="entry-title">Neck Meets Body.</h3>
+          <div class="entry-body">
+            <p>The neck was bolted into the body — the single step that transforms a pile of parts into something that actually <em>looks</em> like a guitar. The vine inlay fretboard runs the full length, and with the pickguard sitting in place, the overall shape of the instrument became clear for the first time.</p>
+            <p>Two components had to be returned because they didn't match the required specs, but rather than wait, the build moved forward with everything that could be assembled in the meantime.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3: Wiring -->
+    <div class="entry">
+      <div class="entry-inner text-only">
+        <div class="entry-text">
+          <span class="entry-tag">Stage 03 — Electronics</span>
+          <h3 class="entry-title">Wired Up.</h3>
+          <div class="entry-body">
+            <p>The pickups were wired, pots soldered, and the output jack connected. Prior soldering experience — plus a YouTube walkthrough to confirm the exact wiring diagram — made this section manageable despite the complexity involved in getting three pickups, a selector switch, and two tone knobs all talking to each other correctly.</p>
+            <p>The standard wiring was completed successfully. The idea of swapping the bridge pickup for a higher-output aftermarket unit came up, and that decision would later create one of the build's biggest challenges.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4: Roadblock — Pickup -->
+    <div class="entry roadblock">
+      <div class="entry-inner text-only">
+        <div class="entry-text">
+          <span class="entry-tag" style="background:#7a3020;">Roadblock — Pickups</span>
+          <h3 class="entry-title">The Pickup Problem.</h3>
+          <div class="entry-body">
+            <p>A new bridge pickup was purchased to improve the guitar's tone. The problem: the original pickup's wiring was integrated with the other two in a way that made desoldering without damaging the whole harness nearly impossible. Every approach was tried. None worked cleanly enough to risk it.</p>
+            <p>After exploring options including bringing the pickup to Guitar Center for a demonstration and attempting the desolder at home, the conclusion was unavoidable: <strong>the risk of destroying the wiring outweighed the reward</strong>. The original pickups stayed. The build moved on.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5: Bridge -->
+    <div class="entry">
+      <div class="entry-inner text-only">
+        <div class="entry-text">
+          <span class="entry-tag">Stage 04 — The Hard Part</span>
+          <h3 class="entry-title">Installing the Floyd Rose.</h3>
+          <div class="entry-body">
+            <p>The Floyd Rose bridge is widely considered the most technical part of any guitar build in its class. It involves two separate assemblies — <strong>a rear cavity with a claw and springs</strong>, and a front-mounted bridge with studs, saddles, and a tremolo arm — that need to balance against each other perfectly.</p>
+            <p>The claw was screwed into the rear wood cavity, the springs attached, and the bridge studs hammered into the front of the body. Each step required precision. One mistake — cracked wood, misaligned stud — and the resonance of the entire instrument would be compromised.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6: Roadblock — Studs -->
+    <div class="entry roadblock">
+      <div class="entry-inner text-only">
+        <div class="entry-text">
+          <span class="entry-tag" style="background:#7a3020;">Roadblock — Bridge Studs</span>
+          <h3 class="entry-title">The Studs Won't Sit.</h3>
+          <div class="entry-body">
+            <p>The bridge studs — the two anchor posts that hold the entire Floyd Rose assembly — wouldn't seat into the pre-drilled holes in the body. The fit was too tight. Forcing them risked splitting the mahogany, which would ruin the guitar's acoustic properties entirely.</p>
+            <p>After researching solutions and carefully working through the problem, the studs were eventually persuaded in without cracking the wood. It was one of the tensest moments of the entire build.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7: Bridge Done -->
+    <div class="entry">
+      <div class="entry-inner text-only">
+        <div class="entry-text">
+          <span class="entry-tag">Stage 05 — Bridge Complete</span>
+          <h3 class="entry-title">Bridge Installed. Finally.</h3>
+          <div class="entry-body">
+            <p>After the stud issue was resolved, the full Floyd Rose assembly came together: the bridge unit was screwed in, the tremolo bar threaded, and the front and rear assemblies connected and balanced. This was the longest single stage of the build and, once complete, the most satisfying.</p>
+            <p>Many builders crack the wood at this step. The fact that it was done cleanly — and within the project's timeframe — felt like a genuine achievement.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8: Final Setup -->
+    <div class="entry">
+      <div class="entry-inner text-only">
+        <div class="entry-text">
+          <span class="entry-tag">Stage 06 — Final Setup</span>
+          <h3 class="entry-title">Filed, Intonated, Almost Done.</h3>
+          <div class="entry-body">
+            <p>The final prep: sharp edges along the body were filed and sanded smooth, the fretboard was cleaned with oil to condition the wood, and the guitar was intonated — meaning the bridge saddles were adjusted so the instrument plays in tune all the way up the neck, not just at the open strings.</p>
+            <p>Strings were intentionally held off until just before the expo. Floyd Rose bridges are notorious for string snapping under tension, and with Guitar Center 30 minutes away, putting strings on early and risking a break before the presentation wasn't a chance worth taking.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ CLOSING ═══ -->
+
+<section class="closing">
+  <div class="closing-left">
+    <p class="section-label">Project Wrap</p>
+    <h2>BUILT.<br><span>READY.</span><br>EXPO.</h2>
+    <div class="expo-badge">Expo — April 30, 2026</div>
+  </div>
+  <div class="closing-right">
+    <p>What began as one idea in a list of ten became a months-long project that touched on woodworking, electronics, mechanical assembly, and problem-solving under pressure. Every roadblock that came up — incompatible parts, wiring constraints, stubborn hardware — got worked through.</p>
+    <p>The guitar isn't just a school project. It's proof that something can be built from nothing with enough patience and the willingness to figure it out as you go.</p>
+  </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+
+<footer>
+  <span>Dylan Cohen — 10th Grade Thesis</span>
+  <span>Guitar Build &nbsp;·&nbsp; 2025–2026</span>
+</footer>
+
+<script>
+  // Intersection Observer for scroll-triggered entries
+  const entries = document.querySelectorAll('.entry');
+
+  const observer = new IntersectionObserver((records) => {
+    records.forEach((record, i) => {
+      if (record.isIntersecting) {
+        // stagger siblings that appear together
+        setTimeout(() => {
+          record.target.classList.add('visible');
+        }, 80);
+        observer.unobserve(record.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  entries.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
